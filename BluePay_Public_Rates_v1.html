@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>BluePay | Public Rates</title>
+<style>
+  :root{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#18263a;background:#f4f7fb;font-size:15px;color-scheme:light}
+  *{box-sizing:border-box}body{max-width:680px;margin:auto;padding:14px 12px 24px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .brand{font-weight:750;font-size:19px;color:#164d88;letter-spacing:-.4px;white-space:nowrap;direction:ltr}.title{font-weight:600;font-size:12px;color:#52647a;margin-top:4px}
+  button{font:inherit;cursor:pointer;border:1px solid transparent;border-radius:9px;padding:9px 12px;background:#1459a6;color:white;white-space:nowrap}
+  button:disabled{opacity:.55;cursor:wait}button:focus-visible{outline:3px solid #a2c8ff;outline-offset:2px}
+  .status{display:flex;align-items:center;gap:7px;min-height:38px;margin:0 0 12px;padding:8px 11px;background:#e8f0fa;border:1px solid #dce7f4;border-radius:8px;font-size:12px;line-height:1.6;color:#344f71}
+  .status[data-kind="error"]{background:#fff5e4;border-color:#f0d5a1;color:#81551c}.status[data-kind="ok"]{background:#eaf5ef;border-color:#cce5d5;color:#26613d}.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 7px}
+  nav{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 8px;padding:4px;border-radius:11px;background:#e5edf7}nav button{background:transparent;color:#365678;border-radius:7px;font-weight:600}nav button[aria-selected="true"]{background:#fff;color:#1459a6;box-shadow:0 1px 3px #152e5020}
+  section{background:white;border:1px solid #dce3ed;border-radius:12px;padding:8px 12px;margin:0 0 10px;box-shadow:0 2px 8px #1b395b05}section[hidden]{display:none}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;table-layout:fixed}th,td{text-align:right;padding:13px 3px;border-bottom:1px solid #e9eef4}th{font-size:12px;color:#64758b;font-weight:600;padding-top:8px;padding-bottom:8px}tbody tr:last-child td{border:0}th:last-child,td:last-child{text-align:left;width:45%}.name{font-weight:600;display:block}.code{font-size:11px;color:#6c7c90;font-weight:500;display:block;margin-top:3px;direction:ltr;text-align:right}.rate{direction:ltr;text-align:left;font-weight:650;font-size:18px;color:#183b64;white-space:nowrap}.unit{font-size:10px;color:#728197;font-weight:500;display:block;direction:rtl;margin-top:3px}
+  footer{color:#627188;font-size:11px;line-height:1.65;text-align:center;margin:16px 0 0}
+  @media(max-width:360px){.brand{font-size:17px}.rate{font-size:16px}button{padding:8px 9px}}
+  @media(prefers-reduced-motion:no-preference){button{transition:background .15s ease,opacity .15s ease}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">BluePay | Public Rates</div><div class="title">نرخ‌های مرجع عمومی</div></div><button id="refresh" type="button">↻ دریافت نرخ‌ها</button></header>
+<div class="status" id="status" data-kind="pending" role="status" aria-live="polite"><i class="dot" aria-hidden="true"></i><span id="statusText">در انتظار دریافت نرخ‌ها</span></div>
+<nav role="tablist" aria-label="دسته نرخ‌ها"><button type="button" id="tab-fx" role="tab" aria-controls="fx" aria-selected="true">ارز</button><button type="button" id="tab-gold" role="tab" aria-controls="gold" aria-selected="false" tabindex="-1">طلا و سکه</button></nav>
+<section id="fx" role="tabpanel" aria-labelledby="tab-fx"><table><thead><tr><th scope="col">ارز</th><th scope="col">نرخ مرجع</th></tr></thead><tbody>
+<tr><td><span class="name">دلار آمریکا</span><span class="code">USD</span></td><td class="rate"><span id="rate-usd">—</span><span class="unit">تومان</span></td></tr>
+<tr><td><span class="name">یورو</span><span class="code">EUR</span></td><td class="rate"><span id="rate-eur">—</span><span class="unit">تومان</span></td></tr>
+<tr><td><span class="name">لیر ترکیه</span><span class="code">TRY</span></td><td class="rate"><span id="rate-try">—</span><span class="unit">تومان</span></td></tr>
+</tbody></table></section>
+<section id="gold" role="tabpanel" aria-labelledby="tab-gold" hidden><table><thead><tr><th scope="col">طلا و سکه</th><th scope="col">نرخ مرجع</th></tr></thead><tbody>
+<tr><td><span class="name">طلای ۱۸ عیار</span><span class="code">هر گرم</span></td><td class="rate"><span id="rate-ayar18">—</span><span class="unit">تومان</span></td></tr>
+<tr><td><span class="name">سکه امامی</span></td><td class="rate"><span id="rate-sekkeh">—</span><span class="unit">تومان</span></td></tr>
+<tr><td><span class="name">سکه بهار آزادی</span></td><td class="rate"><span id="rate-bahar">—</span><span class="unit">تومان</span></td></tr>
+<tr><td><span class="name">نیم‌سکه</span></td><td class="rate"><span id="rate-nim">—</span><span class="unit">تومان</span></td></tr>
+<tr><td><span class="name">ربع‌سکه</span></td><td class="rate"><span id="rate-rob">—</span><span class="unit">تومان</span></td></tr>
+<tr><td><span class="name">سکه گرمی</span></td><td class="rate"><span id="rate-gerami">—</span><span class="unit">تومان</span></td></tr>
+</tbody></table></section>
+<footer>زمان دریافت در مرورگر ثبت می‌شود؛ زمان به‌روزرسانی منبع در پاسخ API ارائه نشده است.</footer>
+<script>
+(() => {
+  'use strict';
+  const ENDPOINT = 'https://price-api.bluepay.blue/price';
+  const KEYS = Object.freeze(['usd','eur','try','ayar18','sekkeh','bahar','nim','rob','gerami']);
+  const CACHE_KEY = 'bluepay-public-rates-v1';
+  const $ = id => document.getElementById(id);
+  const formatter = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+  const clock = new Intl.DateTimeFormat('fa-IR', {timeZone:'Asia/Tehran',dateStyle:'short',timeStyle:'short'});
+  let snapshot = null, pending = false;
+  function parsePublicRates(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('پاسخ منبع معتبر نیست.');
+    const rates = Object.create(null);
+    for (const key of KEYS) {
+      const rawValue = raw[key];
+      if (typeof rawValue !== 'number' && typeof rawValue !== 'string') continue;
+      if (typeof rawValue === 'string' && !/^\d+(?:\.\d+)?$/.test(rawValue.trim())) continue;
+      const value = Number(rawValue);
+      if (Number.isFinite(value) && value > 0 && value <= Number.MAX_SAFE_INTEGER) rates[key] = value;
+    }
+    if (!Object.keys(rates).length) throw new Error('هیچ نرخ معتبری در پاسخ منبع یافت نشد.');
+    return rates;
+  }
+  function showRates(s) {
+    for (const key of KEYS) $('rate-'+key).textContent = s?.rates?.[key] ? formatter.format(s.rates[key]) : '—';
+  }
+  function status(kind, text) {
+    $('status').dataset.kind = kind;
+    $('statusText').textContent = text;
+  }
+  function stamp(s) { return clock.format(new Date(s.receivedAt)); }
+  function loadCache() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (!stored || !Number.isFinite(stored.receivedAt) || stored.receivedAt <= 0 || stored.receivedAt > Date.now()+300000) return;
+      snapshot = {receivedAt: stored.receivedAt, rates: parsePublicRates(stored.rates)};
+      showRates(snapshot);
+      status('pending','نرخ قبلی؛ دریافت در '+stamp(snapshot));
+    } catch (_) { /* Cache is optional. */ }
+  }
+  function saveCache() {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot)); } catch (_) {}
+  }
+  async function refresh() {
+    if (pending) return;
+    pending = true;
+    $('refresh').disabled = true;
+    $('refresh').textContent = 'در حال دریافت…';
+    status('pending','در حال دریافت نرخ‌های مرجع…');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(ENDPOINT, {method:'GET',mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal});
+      if (!response.ok) throw new Error('خطای منبع: '+response.status);
+      const rates = parsePublicRates(await response.json());
+      snapshot = {rates, receivedAt: Date.now()};
+      showRates(snapshot);
+      saveCache();
+      const count = Object.keys(rates).length;
+      status(count === KEYS.length ? 'ok' : 'error', (count === KEYS.length ? 'دریافت موفق' : 'داده ناقص ('+count+' از '+KEYS.length+')')+'؛ '+stamp(snapshot));
+    } catch (error) {
+      const detail = error?.name === 'AbortError' ? 'زمان انتظار پایان یافت.' : 'دریافت ناموفق بود؛ اتصال یا دسترسی مرورگر به API را بررسی کنید.';
+      status('error',detail + (snapshot ? ' نرخ قبلی: '+stamp(snapshot) : ''));
+    } finally {
+      clearTimeout(timeout);
+      pending = false;
+      $('refresh').disabled = false;
+      $('refresh').textContent = '↻ دریافت نرخ‌ها';
+    }
+  }
+  function selectTab(id, focus=false) {
+    for (const key of ['fx','gold']) {
+      const tab = $('tab-'+key), active = key === id;
+      tab.setAttribute('aria-selected',String(active));tab.tabIndex = active ? 0 : -1;
+      $(key).hidden = !active;
+    }
+    if (focus) $('tab-'+id).focus();
+  }
+  for (const key of ['fx','gold']) {
+    const tab = $('tab-'+key);
+    tab.addEventListener('click',()=>selectTab(key));
+    tab.addEventListener('keydown', e=>{ if (['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) { e.preventDefault(); selectTab(e.key==='Home'?'fx':e.key==='End'?'gold':key==='fx'?'gold':'fx',true); } });
+  }
+  $('refresh').addEventListener('click',refresh);
+  loadCache();
+  refresh();
+})();
+</script>
+</body>
+</html>
